@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="vi" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HanMaster — Học Tiếng Hàn Từ Hangul Đến TOPIK 6</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            kr: ['"Noto Sans KR"', 'sans-serif']
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200">
+
+  <!-- Top Header -->
+  <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-3">
+        <button id="btn-mobile-menu" class="lg:hidden p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="Mở menu">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+          </svg>
+        </button>
+        <div class="flex items-center gap-2.5 cursor-pointer" id="brand-home">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-500 to-rose-500 flex items-center justify-center text-white font-kr font-extrabold text-xl shadow-sm">
+            한
+          </div>
+          <div>
+            <h1 class="font-bold text-base sm:text-lg leading-tight">HanMaster</h1>
+            <p class="text-xs text-slate-500 dark:text-slate-400 hidden sm:block">Hangul → TOPIK 6</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Controls -->
+      <div class="flex items-center gap-1.5 sm:gap-2.5">
+        <!-- Streak Badge -->
+        <div class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800/60 text-amber-700 dark:text-amber-300 text-xs sm:text-sm font-semibold" title="Chuỗi ngày học liên tiếp">
+          <span>🔥</span>
+          <span id="streak-count">0</span>
+          <span class="hidden md:inline">ngày</span>
+        </div>
+
+        <!-- Speech Rate Toggle -->
+        <button id="btn-speech-rate" class="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs sm:text-sm font-medium flex items-center gap-1 transition" title="Tốc độ đọc tiếng Hàn">
+          <span>🔊</span>
+          <span id="speech-rate-label">1.0x</span>
+        </button>
+
+        <!-- Saved Favorites -->
+        <button id="btn-open-favorites" class="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs sm:text-sm font-medium flex items-center gap-1 transition" title="Sổ tay từ vựng yêu thích">
+          <span>⭐</span>
+          <span id="fav-count">0</span>
+        </button>
+
+        <!-- Backup Modal Button -->
+        <button id="btn-open-backup" class="p-2 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-sm transition" title="Sao lưu & Khôi phục dữ liệu (JSON)">
+          💾
+        </button>
+
+        <!-- Dark Mode Toggle -->
+        <button id="btn-theme-toggle" class="p-2 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-sm transition" title="Đổi giao diện Sáng / Tối">
+          <span id="theme-icon">🌙</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Layout -->
+  <div class="flex-1 max-w-7xl w-full mx-auto flex relative">
+    <!-- Mobile Backdrop -->
+    <div id="sidebar-backdrop" class="fixed inset-0 bg-slate-900/50 z-30 hidden lg:hidden"></div>
+
+    <!-- Sidebar Roadmap (5 Stages) -->
+    <aside id="sidebar" class="fixed lg:sticky top-16 left-0 z-40 w-80 h-[calc(100vh-4rem)] bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 overflow-y-auto custom-scrollbar transform -translate-x-full lg:translate-x-0 transition-transform duration-200 flex flex-col">
+      <div class="p-4 border-b border-slate-200 dark:border-slate-800">
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Tổng tiến độ</span>
+          <span id="overall-progress-text" class="text-xs font-bold text-brand-600 dark:text-brand-400">0%</span>
+        </div>
+        <div class="w-full h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+          <div id="overall-progress-bar" class="h-full bg-gradient-to-r from-brand-500 to-rose-500 transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <!-- Dynamic Navigation List -->
+      <nav id="roadmap-nav" class="p-3 space-y-3 flex-1"></nav>
+
+      <div class="p-3 border-t border-slate-200 dark:border-slate-800 text-xs text-slate-400 dark:text-slate-500 text-center">
+        Dữ liệu lưu cục bộ an toàn 100% trên trình duyệt
+      </div>
+    </aside>
+
+    <!-- Main Content Container -->
+    <main class="flex-1 min-w-0 p-4 sm:p-6 lg:p-8">
+      <div id="app-content" class="max-w-4xl mx-auto"></div>
+    </main>
+  </div>
+
+  <!-- Modal: Sổ tay từ vựng yêu thích -->
+  <div id="modal-favorites" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-2xl w-full max-h-[85vh] flex flex-col shadow-2xl">
+      <div class="p-4 sm:p-5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <div>
+          <h3 class="font-bold text-lg">⭐ Sổ tay từ vựng đã lưu</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Ôn tập nhanh các từ vựng bạn đã đánh dấu yêu thích</p>
+        </div>
+        <button data-close-modal="modal-favorites" class="p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">✕</button>
+      </div>
+      <div id="favorites-list" class="p-4 sm:p-5 overflow-y-auto space-y-3 flex-1 custom-scrollbar"></div>
+    </div>
+  </div>
+
+  <!-- Modal: Sao lưu & Khôi phục JSON -->
+  <div id="modal-backup" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="font-bold text-lg">💾 Sao lưu & Khôi phục tiến độ</h3>
+        <button data-close-modal="modal-backup" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">✕</button>
+      </div>
+      <p class="text-sm text-slate-600 dark:text-slate-300 mb-5">
+        Toàn bộ bài đã học, chuỗi ngày học (Streak), điểm kiểm tra và sổ tay từ vựng được lưu trên trình duyệt. Bạn có thể xuất ra file <code>.json</code> để cất giữ hoặc chuyển sang thiết bị khác.
+      </p>
+      <div class="space-y-3">
+        <button id="btn-export-json" class="w-full py-2.5 px-4 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold text-sm flex items-center justify-center gap-2 transition">
+          <span>⬇️</span> Tải xuống file sao lưu (.JSON)
+        </button>
+
+        <label class="w-full py-2.5 px-4 rounded-xl border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 font-semibold text-sm flex items-center justify-center gap-2 cursor-pointer transition">
+          <span>⬆️</span> Nhập dữ liệu từ file (.JSON)
+          <input type="file" id="input-import-json" accept=".json,application/json" class="hidden" />
+        </label>
+
+        <hr class="border-slate-200 dark:border-slate-800 my-2" />
+
+        <button id="btn-reset-progress" class="w-full py-2 px-4 rounded-xl text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 text-xs font-semibold transition">
+          Xóa toàn bộ dữ liệu học tập trên trình duyệt này
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 space-y-2 pointer-events-none"></div>
+
+  <!-- Load Modular Data Files & Application Logic -->
+  <script src="data-hangul.js"></script>
+  <script src="data-topik1.js"></script>
+  <script src="data-topik2.js"></script>
+  <script src="data-topik34.js"></script>
+  <script src="data-topik56.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
